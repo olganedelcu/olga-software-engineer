@@ -3,20 +3,17 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState('light');
-
-  useEffect(() => {
+  // Initialize theme synchronously to prevent flash
+  const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme');
-
-      if (savedTheme) {
-        setTheme(savedTheme);
-      } else {
-        // Default to light mode
-        setTheme('light');
-      }
+      const initialTheme = savedTheme || 'light';
+      // Set the attribute immediately to prevent any flash
+      document.documentElement.setAttribute('data-theme', initialTheme);
+      return initialTheme;
     }
-  }, []);
+    return 'light';
+  });
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
