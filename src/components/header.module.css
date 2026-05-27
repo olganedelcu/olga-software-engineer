@@ -59,7 +59,15 @@
   .navLink:hover::after {
     width: 100%;
   }
-  
+
+  .active {
+    color: #667eea;
+  }
+
+  .active::after {
+    width: 100%;
+  }
+
   @media (max-width: 768px) {
     .nav {
       padding: 1rem;

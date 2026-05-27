@@ -1,20 +1,19 @@
-import axios from 'axios';
-
 const fetchHashnodeBlogFeed = async (first = 10, after = null) => {
   const query = `
-    query GetUserPosts($first: Int!, $after: String) {
+    {
       publication(host: "olgaconstantina.hashnode.dev") {
-        posts(first: $first, after: $after) {
+        posts(first: ${first}${after ? `, after: "${after}"` : ''}) {
           edges {
             node {
+              id
               title
               brief
+              slug
+              url
               coverImage {
                 url
               }
-              slug
             }
-            cursor
           }
           pageInfo {
             hasNextPage
@@ -25,18 +24,36 @@ const fetchHashnodeBlogFeed = async (first = 10, after = null) => {
     }
   `;
 
-  const variables = { first, after };
-
-  const headers = {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer 86029010-a211-4dc1-8432-02956637d863`,
-  };
-
   try {
-    const response = await axios.post('https://gql.hashnode.com', { query, variables }, { headers });
-    return response.data.data.publication.posts;
+    const response = await fetch('https://api.hashnode.com/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': process.env.HASHNODE_TOKEN || '',
+      },
+      body: JSON.stringify({ query }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('HTTP Error:', response.status, response.statusText);
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    if (data.errors) {
+      console.error('GraphQL errors:', data.errors);
+      throw new Error(data.errors[0]?.message || 'GraphQL query failed');
+    }
+
+    if (!data.data || !data.data.publication) {
+      console.error('No publication data found:', data);
+      throw new Error('No publication data returned from API');
+    }
+
+    return data.data.publication.posts;
   } catch (error) {
-    console.error('Error fetching Hashnode blog posts:', error.response?.data || error.message);
+    console.error('Error fetching Hashnode blog posts:', error.message);
     throw error;
   }
 };

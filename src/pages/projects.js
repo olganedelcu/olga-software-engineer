@@ -3,31 +3,6 @@ import Layout from "../components/layout"
 import Seo from "../components/seo"
 import * as styles from "../components/blog.module.css"
 
-const toYouTubeEmbedUrl = (url) => {
-  try {
-    const u = new URL(url)
-
-    // youtu.be/<id>
-    if (u.hostname === "youtu.be") {
-      const id = u.pathname.replace("/", "").trim()
-      if (id) return `https://www.youtube.com/embed/${id}`
-    }
-
-    // youtube.com/watch?v=<id>
-    if (u.hostname.includes("youtube.com")) {
-      const id = u.searchParams.get("v")
-      if (id) return `https://www.youtube.com/embed/${id}`
-
-      // already /embed/<id>
-      if (u.pathname.startsWith("/embed/")) return url
-    }
-  } catch (_) {
-    // ignore invalid URLs and fall through
-  }
-
-  return url
-}
-
 const ProjectsPage = () => {
   const projects = [
     {

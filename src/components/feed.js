@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import fetchHashnodeBlogFeed from '../utils/fetchHashnodeBlogFeed.js';
 import * as styles from './blog.module.css';
 
@@ -8,7 +8,7 @@ const Feed = ({ isHomePage }) => {
     const [endCursor, setEndCursor] = useState(null);
     const [error, setError] = useState(null);
 
-    const loadMorePosts = async () => {
+    const loadMorePosts = useCallback(async () => {
         try {
             const feed = await fetchHashnodeBlogFeed(isHomePage ? 2 : 4, endCursor);
             const newPosts = feed.edges.map(edge => ({
@@ -24,11 +24,11 @@ const Feed = ({ isHomePage }) => {
             setError('Failed to fetch posts');
             console.error(err);
         }
-    };
+    }, [isHomePage, endCursor]);
 
     useEffect(() => {
         loadMorePosts();
-    }, []);
+    }, [loadMorePosts]);
 
     return (
         <section className={`${styles.feedContainer} ${isHomePage ? styles.homepageFeed : ''}`}>
