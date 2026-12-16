@@ -3,6 +3,49 @@ import * as styles from "./experience.module.css"
 
 const positions = [
   {
+    company: "IDnow",
+    role: "Product Engineer",
+    period: "May 2026 - Present",
+    location: "Berlin, Germany · On-site",
+    link: "https://www.idnow.io/",
+    description: [
+      {
+        text: "Driving end-to-end ownership of a greenfield identity verification platform, making architectural decisions across frontend, backend, and data layers to support 30K+ daily users.",
+        highlight: "End-to-End Ownership",
+      },
+      {
+        text: "Building production interfaces using TypeScript and React 19, integrating frontend with backend services via tRPC and REST, and reasoning about API boundaries between Core, Studio, and Player applications.",
+        highlight: "React 19 & API Boundaries",
+      },
+      {
+        text: "Architecting a full-stack system using NestJS and PostgreSQL, making data modeling and schema decisions that supported growth across 33+ core modules.",
+        highlight: "Full-Stack Architecture",
+      },
+      {
+        text: "Implementing comprehensive test coverage using Vitest and Cypress, considering failure modes and edge cases such as duplicate requests and partial failures across backend and validation logic.",
+        highlight: "Testing & Edge Cases",
+      },
+      {
+        text: "Developing daily engineering workflows incorporating AI-assisted development tools, applying judgment to evaluate and refine generated output rather than accepting it at face value.",
+        highlight: "AI-Assisted Development",
+      },
+      {
+        text: "Acting as a technical partner within a 20-person cross-functional team of engineers, designers, and product owners, reporting to the VP of Engineering and collaborating with marketing on platform experience.",
+        highlight: "Technical Partnership",
+      },
+    ],
+    tech: [
+      "TypeScript",
+      "React 19",
+      "NestJS",
+      "PostgreSQL",
+      "tRPC",
+      "REST",
+      "Vitest",
+      "Cypress",
+    ],
+  },
+  {
     company: "Jobsties",
     role: "Main Software Engineer",
     period: "May 2024 - Present",

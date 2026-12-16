@@ -10,54 +10,49 @@
 exports.sourceNodes = async ({ actions, createNodeId, createContentDigest }) => {
   const { createNode } = actions;
 
-  const query = `
-    {
-      publication(host: "olgaconstantina.hashnode.dev") {
-        posts(first: 20) {
-          edges {
-            node {
-              id
-              title
-              brief
-              slug
-              url
-              coverImage {
-                url
-              }
-            }
-          }
-        }
-      }
-    }
-  `;
+  const FEED_URL = 'https://olgaconstantina.hashnode.dev/rss.xml';
+
+  const decode = (str = '') =>
+    str
+      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#x27;|&#39;/g, "'")
+      .trim();
+
+  const getTag = (xml, tag) => {
+    const match = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`));
+    return match ? decode(match[1]) : '';
+  };
 
   try {
-    const response = await fetch('https://api.hashnode.com/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': process.env.HASHNODE_TOKEN || '',
-      },
-      body: JSON.stringify({ query }),
-    });
+    const response = await fetch(FEED_URL);
 
-    const data = await response.json();
-
-    if (data.errors) {
-      console.error('GraphQL errors:', data.errors);
+    if (!response.ok) {
+      console.error(`Failed to fetch Hashnode RSS feed: ${response.status}`);
       return;
     }
 
-    if (!data.data || !data.data.publication) {
-      console.error('No publication data found');
-      return;
-    }
+    const xml = await response.text();
+    const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
 
-    // Create nodes for each blog post
-    data.data.publication.posts.edges.forEach(({ node }) => {
+    items.forEach((item) => {
+      const url = getTag(item, 'link');
+      const cover = item.match(/<enclosure[^>]*url="([^"]+)"/);
+
+      const node = {
+        title: getTag(item, 'title'),
+        brief: getTag(item, 'description'),
+        url,
+        slug: url.split('/').filter(Boolean).pop(),
+        coverImage: cover ? { url: cover[1] } : null,
+      };
+
       createNode({
         ...node,
-        id: createNodeId(`HashnodePost-${node.id}`),
+        id: createNodeId(`HashnodePost-${url}`),
         parent: null,
         children: [],
         internal: {
@@ -67,7 +62,7 @@ exports.sourceNodes = async ({ actions, createNodeId, createContentDigest }) => 
       });
     });
 
-    console.log(`✅ Fetched ${data.data.publication.posts.edges.length} blog posts from Hashnode`);
+    console.log(`✅ Fetched ${items.length} blog posts from Hashnode`);
   } catch (error) {
     console.error('Error fetching Hashnode blog posts:', error);
   }
